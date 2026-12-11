@@ -79,10 +79,12 @@ npm install
 node index.js
 ```
 
-1. QR muncul di terminal
-2. Buka WhatsApp di HP → **Perangkat Tertaut** → **Tautkan Perangkat**
-3. Scan QR-nya
-4. Kalau muncul `Bot connected ✅`, bot udah siap
+1. Masukkan nomor WhatsApp dengan kode negara tanpa tanda `+` (contoh: `6281234567890`).
+2. Terminal menampilkan kode pairing.
+3. Di WhatsApp HP buka **Perangkat Tertaut** → **Tautkan Perangkat** → **Tautkan dengan nomor telepon**, lalu masukkan kode tersebut.
+4. Kalau muncul `Bot connected ✅`, bot udah siap.
+
+Nomor juga bisa disediakan lewat environment variable `WA_PHONE_NUMBER` (angka saja), misalnya `WA_PHONE_NUMBER=6281234567890 node index.js`.
 
 Kirim video dengan caption `.sa` buat ngetes. Bisa juga reply video lama pakai `.sa`.
 
@@ -113,7 +115,7 @@ wa-sticker-audio-bot/
 └── README.md
 ```
 
-Folder `session/` otomatis dibuat setelah scan QR. Isinya kredensial login, **jangan dibagi ke siapa pun dan jangan di-commit ke Git**.
+Folder `session/` otomatis dibuat setelah pairing. Isinya kredensial login, **jangan dibagi ke siapa pun dan jangan di-commit ke Git**.
 
 ## Troubleshooting
 
@@ -122,12 +124,12 @@ Folder `session/` otomatis dibuat setelah scan QR. Isinya kredensial login, **ja
 | `require is not defined` / `ERR_REQUIRE_ESM` | Pastikan `package.json` ada `"type": "module"` |
 | `ffmpeg is not recognized` / `ENOENT` | ffmpeg belum terinstall atau PATH belum kebaca. Restart terminal |
 | `ffprobe is not recognized` | Install ffmpeg full build (biasanya ffprobe ikut). Tanpa ffprobe bot tetap jalan, durasi audio pakai perkiraan |
-| QR pecah atau kepotong di Windows | Pakai Windows Terminal / PowerShell, lalu zoom out |
+| Kode pairing tidak muncul | Pastikan nomor memakai kode negara tanpa `+`, misalnya `6281234567890` |
 | Bot nggak bales | Pastikan video dikirim **dengan caption `.sa`** atau di-reply `.sa` |
 | Sticker kosong / nggak muncul di penerima | WhatsApp penerima masih versi lama. Update WhatsApp mobile-nya |
 | Sticker muncul tapi nggak ada suara | Coba tap ikon speaker di sticker. Kalau tetap diam, pastikan buka di WhatsApp HP (bukan Web/Desktop) dan versi WA terbaru |
 | `Sticker terlalu besar` | Videonya terlalu ramai/panjang. Potong dulu videonya |
-| Logged out / session rusak | Hapus folder `session/`, jalanin ulang, scan QR lagi |
+| Logged out / session rusak | Hapus folder `session/`, jalankan ulang, lalu pairing dengan kode baru |
 | Error 405 atau gagal decode saat connect | `npm update @whiskeysockets/baileys` |
 | Node versi lama | Update ke Node 20+ |
 

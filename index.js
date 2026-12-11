@@ -6,7 +6,7 @@ import makeWASocket, {
   DisconnectReason,
 } from '@whiskeysockets/baileys'
 import pino from 'pino'
-import qrcode from 'qrcode-terminal'
+import readline from 'readline/promises'
 import { execFile } from 'child_process'
 import fs from 'fs'
 import os from 'os'
@@ -265,8 +265,22 @@ async function start() {
 
   sock.ev.on('creds.update', saveCreds)
 
-  sock.ev.on('connection.update', ({ connection, lastDisconnect, qr }) => {
-    if (qr) qrcode.generate(qr, { small: true })
+  if (!state.creds.registered) {
+    let phoneNumber = process.env.WA_PHONE_NUMBER
+    if (!phoneNumber) {
+      const prompt = readline.createInterface({ input: process.stdin, output: process.stdout })
+      phoneNumber = await prompt.question('Masukkan nomor WhatsApp (kode negara + nomor, tanpa +): ')
+      prompt.close()
+    }
+    phoneNumber = phoneNumber.replace(/\D/g, '')
+    if (!phoneNumber) throw new Error('Nomor WhatsApp tidak valid.')
+
+    const pairingCode = await sock.requestPairingCode(phoneNumber)
+    console.log(`Kode WhatsApp: ${pairingCode}`)
+    console.log('Buka WhatsApp → Perangkat tertaut → Tautkan perangkat → Tautkan dengan nomor telepon.')
+  }
+
+  sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
     if (connection === 'open') console.log('Bot connected ✅')
     if (connection === 'close') {
       const code = lastDisconnect?.error?.output?.statusCode
@@ -275,7 +289,7 @@ async function start() {
         console.log(`Koneksi terputus (${code || '?'}: ${reason}), reconnect...`)
         start()
       } else {
-        console.log('Logged out. Hapus folder session/ terus scan ulang.')
+        console.log('Logged out. Hapus folder session/ lalu jalankan ulang untuk mendapat kode baru.')
       }
     }
   })
